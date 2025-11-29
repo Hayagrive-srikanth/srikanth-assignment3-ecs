@@ -5,7 +5,7 @@ phases:
     commands:
       - echo Logging in to ECR...
       - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin <AWS_ACCOUNT_ID>.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
-      - REPO_URI=<AWS_ACCOUNT_ID>.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/srikanth-ecs-repo
+      - REPO_URI=427721892656.dkr.ecr.ca-central-1.amazonaws.com/srikanth-ecs-repo
   build:
     commands:
       - echo Building image...
