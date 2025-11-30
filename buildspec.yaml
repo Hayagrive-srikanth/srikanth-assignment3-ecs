@@ -1,22 +1,29 @@
 version: 0.2
 
+env:
+  variables:
+    AWS_ACCOUNT_ID: "427721892656"
+    AWS_DEFAULT_REGION: "us-east-1"
+    IMAGE_REPO_NAME: "srikanth-ecs-repo"
+    IMAGE_TAG: "latest"
+
 phases:
   pre_build:
     commands:
-      - echo Logging in to ECR...
-      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin <AWS_ACCOUNT_ID>.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
-      - REPO_URI=427721892656.dkr.ecr.ca-central-1.amazonaws.com/srikanth-ecs-repo
+      - echo Logging in to Amazon ECR...
+      - aws --version
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      - REPOSITORY_URI=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$IMAGE_REPO_NAME
+      - echo $REPOSITORY_URI
+
   build:
     commands:
-      - echo Building image...
-      - docker build -t srikanth-app .
-      - docker tag srikanth-app:latest $REPO_URI:latest
+      - echo Building the Docker image...
+      - docker build -t $IMAGE_REPO_NAME .
+      - docker tag $IMAGE_REPO_NAME:latest $REPOSITORY_URI:$IMAGE_TAG
+
   post_build:
     commands:
-      - echo Pushing image...
-      - docker push $REPO_URI:latest
-      - printf '[{"name":"srikanth-container","image":"%s"}]' $REPO_URI:latest > imagedefinitions.json
-
-artifacts:
-  files:
-    - imagedefinitions.json
+      - echo Pushing the Docker image...
+      - docker push $REPOSITORY_URI:$IMAGE_TAG
+      - echo Build completed on `date`
